@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pixel Coffee Timer</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(to bottom, #222, #555);
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+  }
+
+  canvas {
+    image-rendering: pixelated;
+    width: 256px;   /* Upscaled for visibility */
+    height: 256px;
+    border: 4px solid #fff;
+    margin-bottom: 20px;
+    background-color: #111;
+  }
+
+  input, button {
+    margin: 5px;
+    font-size: 20px;
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: none;
+    font-family: monospace;
+  }
+
+  button {
+    background-color: #8B4513;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background-color: #A0522D;
+  }
+
+  #timeDisplay {
+    font-size: 28px;
+    margin-top: 10px;
+  }
+
+  /* Steam animation */
+  #steam {
+    font-size: 48px;
+    animation: steam 1s infinite;
+    margin-bottom: -20px;
+  }
+
+  @keyframes steam {
+    0% { opacity: 0.3; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-20px); }
+    100% { opacity: 0.3; transform: translateY(-40px); }
+  }
+</style>
+</head>
+<body>
+<div id="steam">☁️☁️</div>
+<canvas id="coffeeCanvas" width="64" height="64"></canvas>
+<div>
+  <input type="number" id="minutes" placeholder="Minutes" min="1" style="width:120px;">
+  <button onclick="startTimer()">Start Timer</button>
+</div>
+<h2 id="timeDisplay">00:00</h2>
+
+<script>
+const canvas = document.getElementById('coffeeCanvas');
+const ctx = canvas.getContext('2d');
+const width = canvas.width;
+const height = canvas.height;
+
+let totalTime = 0;
+let timeLeft = 0;
+let interval;
+
+// Draw a bigger, more detailed coffee cup
+function drawCup(fillRatio=0) {
+  ctx.clearRect(0,0,width,height);
+
+  // Cup body
+  ctx.fillStyle = '#333';
+  ctx.fillRect(16,16,32,40);  // main cup body
+
+  // Cup outline
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(16,16,32,40);
+
+  // Handle
+  ctx.strokeRect(48,24,8,16);
+
+  // Coffee fill
+  const fillHeight = Math.floor(36 * fillRatio);
+  ctx.fillStyle = '#8B4513';
+  ctx.fillRect(17,52 - fillHeight, 30, fillHeight);
+
+  // Add pixel highlights for retro style
+  ctx.fillStyle = '#A0522D';
+  for(let y=52-fillHeight; y<52; y+=4){
+    ctx.fillRect(17, y, 30, 1);
+  }
+}
+
+// Update timer display
+function updateDisplay() {
+  const minutes = Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const seconds = (timeLeft%60).toString().padStart(2,'0');
+  document.getElementById('timeDisplay').textContent = `${minutes}:${seconds}`;
+}
+
+// Start countdown
+function startTimer() {
+  clearInterval(interval);
+  const mins = parseInt(document.getElementById('minutes').value);
+  if(isNaN(mins) || mins <=0) return alert("Enter a valid number of minutes");
+
+  totalTime = mins * 60;
+  timeLeft = totalTime;
+
+  interval = setInterval(() => {
+    if(timeLeft <= 0){
+      clearInterval(interval);
+      timeLeft = 0;
+      alert("☕ Coffee is ready!");
+    }
+    updateDisplay();
+    drawCup((totalTime - timeLeft)/totalTime);
+    timeLeft--;
+  },1000);
+
+  drawCup(0);
+  updateDisplay();
+}
+
+// Initial empty cup
+drawCup(0);
+</script>
+</body>
+</html>
